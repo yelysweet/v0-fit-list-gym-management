@@ -51,16 +51,49 @@ export function useMemberships() {
     setSubmitting(true);
     setError(null);
     try {
+      // Crear la membresía primero
       const res = await fetch("/api/memberships", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          member_id: payload.member_id,
+          membership_type_id: payload.membership_type_id,
+          start_date: payload.start_date,
+          end_date: payload.end_date,
+          status: payload.status,
+        }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
-      if (!json.success) throw new Error(json.message || "Failed to create");
-      setMemberships((prev) => [json.data, ...prev]);
-      return json.data;
+      if (!json.success) throw new Error(json.message || "Failed to create membership");
+      
+      const membership = json.data;
+      setMemberships((prev) => [membership, ...prev]);
+
+      // Si se solicita crear pago, crear el pago también
+      if (payload.createPayment && payload.paymentData) {
+        try {
+          const paymentRes = await fetch("/api/payments", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...payload.paymentData,
+              member_id: payload.member_id,
+              membership_id: membership.id,
+            }),
+          });
+          
+          if (!paymentRes.ok) {
+            console.warn("Membership created but payment failed:", await paymentRes.text());
+            // No lanzamos error aquí porque la membresía ya se creó
+          }
+        } catch (paymentError) {
+          console.warn("Membership created but payment creation failed:", paymentError);
+          // No lanzamos error aquí porque la membresía ya se creó
+        }
+      }
+
+      return membership;
     } catch (e: any) {
       setError(e?.message || "Error creando membresía");
       throw e;
@@ -128,6 +161,7 @@ export function useMemberships() {
         body: JSON.stringify({
           end_date: newEnd.toISOString().split("T")[0],
           status: "active",
+          renewal_count: (current?.renewal_count || 0) + 1,
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);

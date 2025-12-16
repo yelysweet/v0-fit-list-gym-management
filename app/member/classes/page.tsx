@@ -29,7 +29,7 @@ export default function MemberClassesPage() {
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Clases</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-black">Clases</h1>
           <p className="text-muted-foreground">Reserva tu lugar en las clases disponibles</p>
         </div>
 

@@ -17,12 +17,12 @@ INSERT INTO classes (name, description, instructor, day_of_week, start_time, end
 ('Boxeo', 'Técnicas de boxeo y acondicionamiento', 'Miguel Ángel', 5, '18:00', '19:00', 12);
 
 -- Miembros de ejemplo
-INSERT INTO members (member_number, first_name, last_name, email, phone, date_of_birth, status) VALUES
-('M001', 'Juan', 'Pérez', 'juan.perez@email.com', '+34 600 123 456', '1990-05-15', 'active'),
-('M002', 'María', 'García', 'maria.garcia@email.com', '+34 600 234 567', '1985-08-22', 'active'),
-('M003', 'Pedro', 'Rodríguez', 'pedro.rodriguez@email.com', '+34 600 345 678', '1992-03-10', 'active'),
-('M004', 'Laura', 'Fernández', 'laura.fernandez@email.com', '+34 600 456 789', '1988-11-30', 'active'),
-('M005', 'Carlos', 'López', 'carlos.lopez@email.com', '+34 600 567 890', '1995-07-18', 'inactive');
+INSERT INTO members (member_number, first_name, last_name, email, phone, dni, date_of_birth, status) VALUES
+('M001', 'Juan', 'Pérez', 'juan.perez@email.com', '+34 600 123 456', '12345678', '1990-05-15', 'active'),
+('M002', 'María', 'García', 'maria.garcia@email.com', '+34 600 234 567', '23456789', '1985-08-22', 'active'),
+('M003', 'Pedro', 'Rodríguez', 'pedro.rodriguez@email.com', '+34 600 345 678', '34567890', '1992-03-10', 'active'),
+('M004', 'Laura', 'Fernández', 'laura.fernandez@email.com', '+34 600 456 789', '45678901', '1988-11-30', 'active'),
+('M005', 'Carlos', 'López', 'carlos.lopez@email.com', '+34 600 567 890', '56789012', '1995-07-18', 'inactive');
 
 -- Membresías activas (usando los IDs de los miembros insertados)
 INSERT INTO memberships (member_id, membership_type_id, start_date, end_date, status)

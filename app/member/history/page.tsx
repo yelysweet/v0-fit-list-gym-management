@@ -26,7 +26,7 @@ export default function MemberHistoryPage() {
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Historial</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-black">Historial</h1>
           <p className="text-muted-foreground">Consulta tu actividad y pagos</p>
         </div>
 
@@ -97,7 +97,7 @@ export default function MemberHistoryPage() {
                           <TableCell>
                             <Badge variant="secondary">{payment.method}</Badge>
                           </TableCell>
-                          <TableCell className="text-right font-semibold">€{payment.amount.toFixed(2)}</TableCell>
+                          <TableCell className="text-right font-semibold">S/{payment.amount.toFixed(2)}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>

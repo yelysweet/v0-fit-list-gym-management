@@ -162,6 +162,29 @@ export default function MembersPage() {
     }
   };
 
+  const handleToggleMemberStatus = async (id: string, currentStatus: string) => {
+    const newStatus = currentStatus === "active" ? "inactive" : "active";
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/members/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (!json.success) throw new Error(json.message || "Failed to update");
+      setMembers((prev) =>
+        prev.map((m) => (m.id === id ? { ...m, status: newStatus } : m))
+      );
+    } catch (e: any) {
+      setError(e?.message || "Error al cambiar estado del miembro");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     const variants: Record<string, "default" | "secondary" | "destructive"> = {
       active: "default",
@@ -182,68 +205,79 @@ export default function MembersPage() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">
-              Socios
-            </h1>
-            <p className="text-muted-foreground">
-              Gestiona los miembros de tu gimnasio
-            </p>
+      <div className="space-y-8">
+        {/* Header with enhanced styling */}
+        <div className="relative">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl blur-xl"></div>
+          <div className="relative bg-card/80 backdrop-blur-sm border border-border/50 rounded-2xl p-6 card-hover">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h1 className="text-4xl font-bold tracking-tight text-black mb-2">
+                  Socios
+                </h1>
+                <p className="text-muted-foreground text-lg">
+                  Gestiona los miembros de tu gimnasio
+                </p>
+              </div>
+              <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button className="gap-3 h-12 px-6 btn-glow bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-primary-foreground border-0 transition-all duration-300 shadow-lg" onClick={() => setEditingMember(null)}>
+                    <Plus className="h-5 w-5" />
+                    Nuevo Socio
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl bg-card/95 backdrop-blur-md border-border/50">
+                  <MemberForm
+                    onSubmit={(data) => {
+                      if (editingMember) {
+                        handleUpdateMember(editingMember.id, data);
+                      } else {
+                        handleAddMember(data);
+                      }
+                    }}
+                    initialData={editingMember ?? undefined}
+                    isSubmitting={submitting}
+                  />
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
-          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="gap-2" onClick={() => setEditingMember(null)}>
-                <Plus className="h-4 w-4" />
-                Nuevo Socio
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <MemberForm
-                onSubmit={(data) => {
-                  if (editingMember) {
-                    handleUpdateMember(editingMember.id, data);
-                  } else {
-                    handleAddMember(data);
-                  }
-                }}
-                initialData={editingMember ?? undefined}
-                isSubmitting={submitting}
-              />
-            </DialogContent>
-          </Dialog>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
+        {/* Stats Cards with enhanced styling */}
+        <div className="grid gap-6 md:grid-cols-3">
+          <Card className="card-hover border-border/50 bg-card/80 backdrop-blur-sm glow-primary relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-20 h-20 bg-primary/10 rounded-full blur-xl"></div>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3 relative z-10">
+              <CardTitle className="text-base font-semibold text-foreground">
                 Total Socios
               </CardTitle>
-              <UserPlus className="h-4 w-4 text-muted-foreground" />
+              <div className="rounded-full bg-primary/10 p-2">
+                <UserPlus className="h-5 w-5 text-primary" />
+              </div>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{members.length}</div>
-              <p className="text-xs text-muted-foreground">
+            <CardContent className="relative z-10">
+              <div className="text-3xl font-bold text-foreground mb-1">{members.length}</div>
+              <p className="text-sm text-muted-foreground font-medium">
                 Registrados en el sistema
               </p>
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
+          <Card className="card-hover border-border/50 bg-card/80 backdrop-blur-sm glow-accent relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-20 h-20 bg-accent/10 rounded-full blur-xl"></div>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3 relative z-10">
+              <CardTitle className="text-base font-semibold text-foreground">
                 Socios Activos
               </CardTitle>
-              <UserPlus className="h-4 w-4 text-accent" />
+              <div className="rounded-full bg-accent/10 p-2">
+                <UserPlus className="h-5 w-5 text-accent" />
+              </div>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
+            <CardContent className="relative z-10">
+              <div className="text-3xl font-bold text-foreground mb-1">
                 {members.filter((m) => m.status === "active").length}
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-accent font-medium">
                 Con membresía vigente
               </p>
             </CardContent>
@@ -341,6 +375,14 @@ export default function MembersPage() {
                             <Button
                               variant="ghost"
                               size="icon"
+                              onClick={() => handleToggleMemberStatus(member.id, member.status)}
+                              title={member.status === "active" ? "Desactivar socio" : "Activar socio"}
+                            >
+                              <UserPlus className={`h-4 w-4 ${member.status === "active" ? "text-orange-500" : "text-green-500"}`} />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => {
                                 setEditingMember(member);
                                 setIsAddDialogOpen(true);
@@ -384,6 +426,7 @@ function MemberForm({
     last_name: initialData?.last_name || "",
     email: initialData?.email || "",
     phone: initialData?.phone || "",
+    dni: initialData?.dni || "",
     date_of_birth: initialData?.date_of_birth || "",
     address: initialData?.address || "",
     emergency_contact_name: initialData?.emergency_contact_name || "",
@@ -397,6 +440,7 @@ function MemberForm({
       last_name: initialData?.last_name || "",
       email: initialData?.email || "",
       phone: initialData?.phone || "",
+      dni: initialData?.dni || "",
       date_of_birth: initialData?.date_of_birth || "",
       address: initialData?.address || "",
       emergency_contact_name: initialData?.emergency_contact_name || "",
@@ -451,6 +495,19 @@ function MemberForm({
             value={formData.email}
             onChange={(e) =>
               setFormData({ ...formData, email: e.target.value })
+            }
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="dni">DNI</Label>
+          <Input
+            id="dni"
+            type="text"
+            maxLength={8}
+            placeholder="12345678"
+            value={formData.dni}
+            onChange={(e) =>
+              setFormData({ ...formData, dni: e.target.value.replace(/\D/g, '').slice(0, 8) })
             }
           />
         </div>

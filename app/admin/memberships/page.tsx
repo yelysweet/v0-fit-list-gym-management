@@ -96,7 +96,7 @@ export default function MembershipsPage() {
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            <h1 className="text-3xl font-bold tracking-tight text-black">
               Membresías
             </h1>
             <p className="text-muted-foreground">
@@ -203,7 +203,6 @@ export default function MembershipsPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-2">
-                      <div className="text-3xl font-bold">€{type.price}</div>
                       <div className="text-sm text-muted-foreground">
                         {type.duration_days} días
                       </div>

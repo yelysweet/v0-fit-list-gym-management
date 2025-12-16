@@ -7,7 +7,7 @@ import {
   addDoc,
   setDoc,
 } from "firebase/firestore/lite";
-import { getMemberById } from "./member";
+import { getMemberById, updateMember } from "./member";
 import { getMembershipById } from "./membership";
 
 // Payments service (server-only). Contract similar to other services:
@@ -55,6 +55,11 @@ export async function createPayment(data: Record<string, any>) {
         last_name: (member as any).last_name ?? null,
         email: (member as any).email ?? null,
       };
+
+      // Activate member if they are inactive
+      if ((member as any).status !== "active") {
+        await updateMember(payload.member_id, { status: "active" });
+      }
     }
 
     // If membership_id provided, attach membership snapshot and try to derive amount if missing

@@ -11,6 +11,7 @@ export interface Member {
   last_name: string;
   email: string;
   phone?: string;
+  dni?: string;
   date_of_birth?: string;
   address?: string;
   emergency_contact_name?: string;
@@ -41,6 +42,7 @@ export interface Membership {
   end_date: string;
   status: MembershipStatus;
   auto_renew: boolean;
+  renewal_count: number;
   created_at: string;
   updated_at: string;
   membership_type?: MembershipType;
@@ -102,6 +104,7 @@ export interface MemberFormData {
   last_name: string;
   email: string;
   phone?: string;
+  dni?: string;
   date_of_birth?: string;
   address?: string;
   emergency_contact_name?: string;

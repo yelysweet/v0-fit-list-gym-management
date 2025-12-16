@@ -27,10 +27,12 @@ export default function WeeklySchedule({
   classesByDay,
   toggleActive,
   submitting,
+  onEdit,
 }: {
   classesByDay: Record<number, Class[]>;
   toggleActive: (id: string) => Promise<void>;
   submitting: boolean;
+  onEdit?: (id: string) => void;
 }) {
   return (
     <div className="space-y-6">
@@ -79,6 +81,7 @@ export default function WeeklySchedule({
                           variant="outline"
                           size="sm"
                           className="flex-1 bg-transparent"
+                          onClick={() => onEdit?.(cls.id)}
                         >
                           <Edit className="mr-1 h-3 w-3" />
                           Editar

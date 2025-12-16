@@ -27,10 +27,10 @@ export default function HomePage() {
     setLoading(true);
 
     // Simulación de login - aquí puedes agregar tu lógica real de autenticación
-    // Por ahora, cualquier credencial redirige al admin
+    // Por ahora, cualquier credencial redirige al propietario
     setTimeout(() => {
       if (username && password) {
-        router.push("/admin");
+        router.push("/owner");
       } else {
         setError("Por favor ingresa usuario y contraseña");
         setLoading(false);
@@ -44,7 +44,7 @@ export default function HomePage() {
         <div className="text-center space-y-4 mb-8">
           <div className="flex items-center justify-center gap-3">
             <Dumbbell className="h-12 w-12 text-primary" />
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-black">
               FitList
             </h1>
           </div>

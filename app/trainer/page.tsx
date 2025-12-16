@@ -140,7 +140,7 @@ export default function TrainerDashboard() {
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-3xl font-bold tracking-tight text-black">
             Dashboard del Entrenador
           </h1>
           <p className="text-muted-foreground">

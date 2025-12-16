@@ -29,21 +29,43 @@ export default function MemberQRPage() {
 
     const sessionData = JSON.parse(session);
 
-    // Mock data del socio
-    const member = {
-      id: sessionData.id,
-      name: "Juan Pérez",
-      email: sessionData.email,
+    // Obtener datos reales del socio
+    const fetchMemberData = async () => {
+      try {
+        const response = await fetch(`/api/members/${sessionData.id}`);
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.data) {
+            setMemberData(data.data);
+
+            // Generar código QR con información del socio
+            const qrData = {
+              member_id: data.data.id,
+              timestamp: Date.now(),
+            };
+            setQrValue(JSON.stringify(qrData));
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching member data:", error);
+        // Fallback a datos de sesión
+        const member = {
+          id: sessionData.id,
+          first_name: "Usuario",
+          last_name: "",
+          email: sessionData.email,
+        };
+        setMemberData(member);
+
+        const qrData = {
+          member_id: member.id,
+          timestamp: Date.now(),
+        };
+        setQrValue(JSON.stringify(qrData));
+      }
     };
 
-    setMemberData(member);
-
-    // Generar código QR con información del socio
-    const qrData = {
-      member_id: member.id,
-      timestamp: Date.now(),
-    };
-    setQrValue(JSON.stringify(qrData));
+    fetchMemberData();
   }, [router]);
 
   const handleDownloadQR = () => {
@@ -89,7 +111,7 @@ export default function MemberQRPage() {
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-3xl font-bold tracking-tight text-black">
             Mi Código QR
           </h1>
           <p className="text-muted-foreground">
@@ -103,7 +125,7 @@ export default function MemberQRPage() {
             <CardHeader className="text-center">
               <CardTitle>Código de Acceso</CardTitle>
               <CardDescription>
-                {memberData.name} - {memberData.email}
+                {memberData.first_name} {memberData.last_name} - {memberData.email}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">

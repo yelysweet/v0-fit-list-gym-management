@@ -1,5 +1,7 @@
 "use client";
 
+export const dynamic = 'force-dynamic';
+
 import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/admin-layout";
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,8 @@ import {
   TrendingUp,
   Calendar,
   QrCode,
+  Check,
+  Trash2,
 } from "lucide-react";
 import useAttendance from "@/components/admin-attendance/useAttendance";
 import AttendanceTable from "@/components/admin-attendance/AttendanceTable";
@@ -89,7 +93,7 @@ export default function AttendancePage() {
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            <h1 className="text-3xl font-bold tracking-tight text-black">
               Control de Asistencia
             </h1>
             <p className="text-muted-foreground">
@@ -159,37 +163,33 @@ export default function AttendancePage() {
                   <Input
                     type="date"
                     value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedDate(e.target.value);
+                      load(e.target.value);
+                    }}
                     className="w-auto"
                   />
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input placeholder="Buscar..." className="pl-9" />
+                    <Input
+                      placeholder="Buscar por nombre o número de socio..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-9"
+                    />
                   </div>
                 </div>
-                <div className="rounded-md border">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Fecha</TableHead>
-                        <TableHead>Socio</TableHead>
-                        <TableHead>Entrada</TableHead>
-                        <TableHead>Salida</TableHead>
-                        <TableHead>Duración</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      <TableRow>
-                        <TableCell
-                          colSpan={5}
-                          className="text-center text-muted-foreground"
-                        >
-                          Selecciona una fecha para ver el historial
-                        </TableCell>
-                      </TableRow>
-                    </TableBody>
-                  </Table>
-                </div>
+                <AttendanceTable
+                  attendances={attendances.filter(a =>
+                    !searchQuery ||
+                    `${a.member?.first_name || a.member_name} ${a.member?.last_name || ''}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    a.member?.member_number?.toString().includes(searchQuery)
+                  )}
+                  loading={loading}
+                  submitting={submitting}
+                  onCheckOut={checkOut}
+                  onDelete={removeAttendance}
+                />
               </CardContent>
             </Card>
           </TabsContent>
@@ -221,19 +221,41 @@ export default function AttendancePage() {
                             {attendance.member?.email || "Sin email"}
                           </p>
                         </div>
-                        <div className="text-right">
-                          <p className="text-sm font-medium">
-                            Entrada: {formatTime(attendance.check_in_time)}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            Hace{" "}
-                            {Math.floor(
-                              (Date.now() -
-                                new Date(attendance.check_in_time).getTime()) /
-                                (1000 * 60)
-                            )}{" "}
-                            minutos
-                          </p>
+                        <div className="flex items-center gap-4">
+                          <div className="text-right">
+                            <p className="text-sm font-medium">
+                              Entrada: {formatTime(attendance.check_in_time)}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              Hace{" "}
+                              {Math.floor(
+                                (Date.now() -
+                                  new Date(attendance.check_in_time).getTime()) /
+                                  (1000 * 60)
+                              )}{" "}
+                              minutos
+                            </p>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => checkOut(attendance.id)}
+                              disabled={submitting}
+                            >
+                              <Check className="h-4 w-4 mr-1" />
+                              Check-out
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => removeAttendance(attendance.id)}
+                              disabled={submitting}
+                              className="text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     ))}

@@ -29,7 +29,7 @@ export default function PaymentsStats({ payments }: { payments: Payment[] }) {
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">
-            €{thisMonthRevenue.toFixed(2)}
+            S/{thisMonthRevenue.toFixed(2)}
           </div>
           <p className="text-xs text-muted-foreground">
             Pagos recibidos este mes
@@ -42,7 +42,7 @@ export default function PaymentsStats({ payments }: { payments: Payment[] }) {
           <TrendingUp className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">€{totalRevenue.toFixed(2)}</div>
+          <div className="text-2xl font-bold">S/{totalRevenue.toFixed(2)}</div>
           <p className="text-xs text-muted-foreground">
             Todos los pagos registrados
           </p>
@@ -71,7 +71,7 @@ export default function PaymentsStats({ payments }: { payments: Payment[] }) {
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">
-            €
+            S/
             {payments.length > 0
               ? (totalRevenue / payments.length).toFixed(2)
               : "0.00"}

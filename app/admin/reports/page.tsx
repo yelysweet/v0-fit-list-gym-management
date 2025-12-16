@@ -49,7 +49,7 @@ export default function ReportsPage() {
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">Reportes</h1>
+            <h1 className="text-3xl font-bold tracking-tight text-black">Reportes</h1>
             <p className="text-muted-foreground">Análisis y estadísticas del gimnasio</p>
           </div>
           <div className="flex gap-2">

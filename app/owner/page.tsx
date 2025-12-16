@@ -187,7 +187,7 @@ export default function OwnerDashboard() {
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-3xl font-bold tracking-tight text-black">
             Dashboard del Propietario
           </h1>
           <p className="text-muted-foreground">
@@ -206,10 +206,10 @@ export default function OwnerDashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                €{thisMonthRevenue.toFixed(2)}
+                S/ {thisMonthRevenue.toFixed(2)}
               </div>
               <p className="text-xs text-muted-foreground">
-                Total: €{totalRevenue.toFixed(2)}
+                Total: S/ {totalRevenue.toFixed(2)}
               </p>
             </CardContent>
           </Card>
@@ -283,7 +283,7 @@ export default function OwnerDashboard() {
                       type="monotone"
                       dataKey="revenue"
                       stroke="#3b82f6"
-                      name="Ingresos (€)"
+                      name="Ingresos (S/)"
                     />
                   </LineChart>
                 </ResponsiveContainer>

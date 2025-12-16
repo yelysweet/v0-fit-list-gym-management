@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { PaymentFormData, Member } from "@/lib/types";
+import { Search, UserCheck } from "lucide-react";
 import { mockMembershipTypes } from "@/lib/db-client";
 
 type Membership = any;
@@ -43,6 +43,44 @@ export default function PaymentFormDialog({
     notes: "",
   });
   const [submitting, setSubmitting] = useState(false);
+
+  // Estados para búsqueda por DNI
+  const [searchMode, setSearchMode] = useState<'select' | 'dni'>('select');
+  const [dniSearch, setDniSearch] = useState<string>("");
+  const [searchedMember, setSearchedMember] = useState<Member | null>(null);
+  const [dniSearching, setDniSearching] = useState<boolean>(false);
+  const [searchError, setSearchError] = useState<string>("");
+
+  // Función para buscar socio por DNI
+  const searchMemberByDni = async () => {
+    if (!dniSearch || dniSearch.length !== 8) {
+      setSearchError("Ingresa un DNI válido de 8 dígitos");
+      return;
+    }
+    
+    setDniSearching(true);
+    setSearchError("");
+    setSearchedMember(null);
+    
+    try {
+      // Buscar en la lista de miembros cargada
+      const foundMember = members.find(m => m.dni === dniSearch);
+      if (foundMember) {
+        setSearchedMember(foundMember);
+        setFormData(prev => ({ ...prev, member_id: foundMember.id, membership_id: "" }));
+        setSearchError("");
+      } else {
+        setSearchError("Socio no encontrado con ese DNI");
+        setFormData(prev => ({ ...prev, member_id: "", membership_id: "" }));
+      }
+    } catch (error) {
+      console.error("Error searching member:", error);
+      setSearchError("Error al buscar socio");
+      setFormData(prev => ({ ...prev, member_id: "", membership_id: "" }));
+    } finally {
+      setDniSearching(false);
+    }
+  };
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -115,30 +153,119 @@ export default function PaymentFormDialog({
           </DialogHeader>
 
           <div className="grid gap-4 py-4">
-            <div className="space-y-2">
-              <Label>Socio (opcional)</Label>
-              <Select
-                value={formData.member_id}
-                onValueChange={(v) =>
-                  setFormData({
-                    ...formData,
-                    member_id: v === "__none" ? "" : v,
-                    membership_id: "",
-                  })
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecciona un socio (opcional)" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none">-- Sin socio --</SelectItem>
-                  {members.map((member) => (
-                    <SelectItem key={member.id} value={member.id}>
-                      {member.first_name} {member.last_name} ({member.email})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            {/* Sección de Socio con búsqueda */}
+            <div className="space-y-4">
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant={searchMode === 'select' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    setSearchMode('select');
+                    setDniSearch("");
+                    setSearchedMember(null);
+                    setSearchError("");
+                    setFormData(prev => ({ ...prev, member_id: "", membership_id: "" }));
+                  }}
+                >
+                  <UserCheck className="h-4 w-4 mr-1" />
+                  Seleccionar Socio
+                </Button>
+                <Button
+                  type="button"
+                  variant={searchMode === 'dni' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => {
+                    setSearchMode('dni');
+                    setFormData(prev => ({ ...prev, member_id: "", membership_id: "" }));
+                    setSearchError("");
+                  }}
+                >
+                  <Search className="h-4 w-4 mr-1" />
+                  Buscar por DNI
+                </Button>
+              </div>
+
+              {searchMode === 'select' && (
+                <div className="space-y-2">
+                  <Label>Socio (opcional)</Label>
+                  <Select
+                    value={formData.member_id}
+                    onValueChange={(v) =>
+                      setFormData({
+                        ...formData,
+                        member_id: v === "__none" ? "" : v,
+                        membership_id: "",
+                      })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecciona un socio (opcional)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none">-- Sin socio --</SelectItem>
+                      {members.map((member) => (
+                        <SelectItem key={member.id} value={member.id}>
+                          {member.first_name} {member.last_name} ({member.email})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {searchMode === 'dni' && (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Número de DNI</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        type="text"
+                        placeholder="Ingresa 8 dígitos"
+                        value={dniSearch}
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/\D/g, '').slice(0, 8);
+                          setDniSearch(value);
+                          setSearchError("");
+                          setSearchedMember(null);
+                        }}
+                        maxLength={8}
+                        className="text-center"
+                        disabled={dniSearching}
+                      />
+                      <Button
+                        type="button"
+                        onClick={searchMemberByDni}
+                        disabled={dniSearching || dniSearch.length !== 8}
+                      >
+                        {dniSearching ? "Buscando..." : "Buscar"}
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground text-center">
+                      Solo números, máximo 8 dígitos
+                    </p>
+                    {searchError && (
+                      <p className="text-sm text-destructive text-center">
+                        {searchError}
+                      </p>
+                    )}
+                  </div>
+
+                  {searchedMember && (
+                    <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                      <p className="font-medium text-green-800">
+                        ✓ {searchedMember.first_name} {searchedMember.last_name}
+                      </p>
+                      <p className="text-sm text-green-600">
+                        {searchedMember.email}
+                      </p>
+                      <p className="text-xs text-green-600">
+                        DNI: {searchedMember.dni}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
             {formData.member_id ? (
               <div className="space-y-2">
@@ -181,7 +308,7 @@ export default function PaymentFormDialog({
             ) : null}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Monto (€) *</Label>
+                <Label>Monto (S/) *</Label>
                 <Input
                   type="number"
                   step="0.01"

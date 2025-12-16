@@ -2,7 +2,7 @@
 
 import React from "react";
 
-export default function MembershipStats({
+export default React.memo(function MembershipStats({
   memberships,
 }: {
   memberships: any[];
@@ -17,9 +17,10 @@ export default function MembershipStats({
     );
     return diff <= 7 && m.status === "active";
   }).length;
+  const totalRenewals = memberships.reduce((sum, m) => sum + (m.renewal_count || 0), 0);
 
   return (
-    <div className="grid gap-4 md:grid-cols-4">
+    <div className="grid gap-4 md:grid-cols-3">
       <div className="">
         <div className="text-sm font-medium">Membresías Activas</div>
         <div className="text-2xl font-bold">{active}</div>
@@ -29,13 +30,9 @@ export default function MembershipStats({
         <div className="text-2xl font-bold">{expiring7}</div>
       </div>
       <div>
-        <div className="text-sm font-medium">Ingresos del Mes</div>
-        <div className="text-2xl font-bold">€0.00</div>
-      </div>
-      <div>
         <div className="text-sm font-medium">Renovaciones</div>
-        <div className="text-2xl font-bold">0</div>
+        <div className="text-2xl font-bold">{totalRenewals}</div>
       </div>
     </div>
   );
-}
+});

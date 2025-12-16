@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS members (
   last_name VARCHAR(100) NOT NULL,
   email VARCHAR(255) UNIQUE NOT NULL,
   phone VARCHAR(20),
+  dni VARCHAR(8) UNIQUE,
   date_of_birth DATE,
   address TEXT,
   emergency_contact_name VARCHAR(200),
@@ -39,6 +40,7 @@ CREATE TABLE IF NOT EXISTS memberships (
   end_date DATE NOT NULL,
   status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active', 'expired', 'cancelled')),
   auto_renew BOOLEAN DEFAULT false,
+  renewal_count INTEGER DEFAULT 0,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );

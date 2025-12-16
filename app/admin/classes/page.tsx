@@ -14,12 +14,14 @@ import type { Class } from "@/lib/types";
 
 export default function ClassesPage() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [editingClass, setEditingClass] = useState<Class | null>(null);
   const {
     classes,
     loading,
     submitting,
     error,
     createClass,
+    updateClass,
     deleteClass,
     toggleActive,
   } = useClasses();
@@ -33,12 +35,31 @@ export default function ClassesPage() {
     }
   };
 
+  const handleEdit = async (payload: Omit<Class, "id" | "created_at">) => {
+    if (!editingClass) return;
+    try {
+      await updateClass(editingClass.id, payload);
+      setIsAddDialogOpen(false);
+      setEditingClass(null);
+    } catch (e) {
+      // error shown by hook
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (!confirm("¿Confirmar eliminación de la clase?")) return;
     try {
       await deleteClass(id);
     } catch (e) {
       // handled in hook
+    }
+  };
+
+  const handleEditClick = (id: string) => {
+    const classToEdit = classes.find((c) => c.id === id);
+    if (classToEdit) {
+      setEditingClass(classToEdit);
+      setIsAddDialogOpen(true);
     }
   };
 
@@ -64,7 +85,7 @@ export default function ClassesPage() {
       <div className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            <h1 className="text-3xl font-bold tracking-tight text-black">
               Clases
             </h1>
             <p className="text-muted-foreground">
@@ -79,8 +100,12 @@ export default function ClassesPage() {
             </DialogTrigger>
             <DialogContent>
               <ClassForm
-                onSubmit={handleAdd}
-                onCancel={() => setIsAddDialogOpen(false)}
+                initialData={editingClass}
+                onSubmit={editingClass ? handleEdit : handleAdd}
+                onCancel={() => {
+                  setIsAddDialogOpen(false);
+                  setEditingClass(null);
+                }}
                 isSubmitting={submitting}
               />
             </DialogContent>
@@ -94,6 +119,7 @@ export default function ClassesPage() {
             classesByDay={classesByDay}
             toggleActive={handleToggle}
             submitting={submitting}
+            onEdit={handleEditClick}
           />
         </div>
 
@@ -102,6 +128,7 @@ export default function ClassesPage() {
             classes={classes}
             loading={loading}
             submitting={submitting}
+            onEdit={handleEditClick}
             onDelete={handleDelete}
           />
         </div>

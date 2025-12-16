@@ -87,7 +87,7 @@ export default function PaymentsTable({
                   {getPaymentMethodBadge(payment.payment_method)}
                 </TableCell>
                 <TableCell className="text-right font-semibold">
-                  €{payment.amount.toFixed(2)}
+                  S/{payment.amount.toFixed(2)}
                 </TableCell>
                 <TableCell>
                   {onDelete && (
